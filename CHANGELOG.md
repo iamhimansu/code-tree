@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.2.1
+- `{ }` blocks (class bodies, methods, if/else) now get a guide for every member and statement, including ones after a closing `}`.
+
+## 0.2.0
+- Guides now render exactly like the Dart extension's Flutter UI Guides: `│ ├ ╰ ─` in the editor font, colour `#A3A3A3` (theme colour `codeTree.guides`).
+- A child only counts when it starts its own line, matching Flutter.
+
+## 0.1.0
+- First version: PHP and Blade support for multi-line arrays, call arguments, attributes and HTML elements.

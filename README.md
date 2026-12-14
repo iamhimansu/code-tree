@@ -28,12 +28,22 @@ Strings, comments, heredoc/nowdoc and `<script>`/`<style>` contents are skipped.
 
 ## Install
 
-```bash
-./scripts/package.sh
-code --install-extension code-tree-0.2.1.vsix
-```
+- **Marketplace:** search for **Code Tree** in VS Code's Extensions view (once published).
+- **From a release:** download `code-tree-<version>.vsix` from
+  [Releases](https://github.com/iamhimansu/code-tree/releases), then:
 
-Then run **Developer: Reload Window** in VS Code.
+  ```bash
+  code --install-extension code-tree-0.2.1.vsix
+  ```
+
+- **From source:**
+
+  ```bash
+  ./scripts/package.sh
+  code --install-extension code-tree-0.2.1.vsix
+  ```
+
+Then run **Developer: Reload Window** in VS Code. New to it? Read the [tutorial](https://github.com/iamhimansu/code-tree/blob/main/docs/TUTORIAL.md). Publishing steps: [docs/PUBLISHING.md](https://github.com/iamhimansu/code-tree/blob/main/docs/PUBLISHING.md).
 
 ## Settings
 

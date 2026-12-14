@@ -3,12 +3,35 @@
   "displayName": "Code Tree",
   "description": "Flutter-style tree lines for nested code. PHP and Blade supported first.",
   "version": "0.2.1",
-  "publisher": "local",
+  "publisher": "iamhimansu",
+  "author": {
+    "name": "iamhimansu",
+    "email": "iamhimanshu7102@gmail.com"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iamhimansu/code-tree.git"
+  },
+  "homepage": "https://github.com/iamhimansu/code-tree#readme",
+  "bugs": {
+    "url": "https://github.com/iamhimansu/code-tree/issues"
+  },
+  "keywords": [
+    "php",
+    "blade",
+    "tree",
+    "guides",
+    "flutter",
+    "indent",
+    "nesting",
+    "html"
+  ],
   "engines": {
     "vscode": "^1.80.0"
   },
   "categories": [
+    "Visualization",
     "Other"
   ],
   "main": "./extension.js",

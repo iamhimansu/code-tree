@@ -13,13 +13,13 @@ BUILD=$(mktemp -d)
 trap 'rm -rf "$BUILD"' EXIT
 
 mkdir -p "$BUILD/extension/parsers"
-cp package.json extension.js README.md "$BUILD/extension/"
+cp package.json extension.js guides.js README.md CHANGELOG.md "$BUILD/extension/"
+cp LICENSE "$BUILD/extension/LICENSE.txt"
 cp parsers/*.js "$BUILD/extension/parsers/"
-cp guides.js "$BUILD/extension/"
 
 cat > "$BUILD/[Content_Types].xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".js" ContentType="application/javascript"/><Default Extension=".md" ContentType="text/markdown"/><Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".js" ContentType="application/javascript"/><Default Extension=".md" ContentType="text/markdown"/><Default Extension=".txt" ContentType="text/plain"/><Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>
 XML
 
 cat > "$BUILD/extension.vsixmanifest" <<XML
@@ -40,6 +40,8 @@ cat > "$BUILD/extension.vsixmanifest" <<XML
   <Assets>
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Content.Changelog" Path="extension/CHANGELOG.md" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true" />
   </Assets>
 </PackageManifest>
 XML
