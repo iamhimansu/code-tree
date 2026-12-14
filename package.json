@@ -1,0 +1,70 @@
+{
+  "name": "code-tree",
+  "displayName": "Code Tree",
+  "description": "Flutter-style tree lines for nested code. PHP and Blade supported first.",
+  "version": "0.2.1",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:php",
+    "onLanguage:blade"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeTree.toggle",
+        "title": "Code Tree: Toggle On/Off"
+      }
+    ],
+    "configuration": {
+      "title": "Code Tree",
+      "properties": {
+        "codeTree.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show tree lines in PHP files."
+        },
+        "codeTree.color": {
+          "type": "string",
+          "default": "",
+          "description": "Override the guide color with any CSS color (e.g. #7aa2f7). Empty uses the theme color \"codeTree.guides\" (default #A3A3A3, same as Flutter UI Guides)."
+        },
+        "codeTree.includeBraces": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also draw tree lines for { } blocks (match arms, closures, class bodies)."
+        },
+        "codeTree.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "php",
+            "blade"
+          ],
+          "description": "Language IDs to draw tree lines in."
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "codeTree.guides",
+        "description": "Color of the Code Tree guide lines.",
+        "defaults": {
+          "dark": "#A3A3A3",
+          "light": "#A3A3A3",
+          "highContrast": "#CCCCCC",
+          "highContrastLight": "#333333"
+        }
+      }
+    ]
+  }
+}
