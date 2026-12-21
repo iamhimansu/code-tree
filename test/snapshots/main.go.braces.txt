@@ -1,0 +1,50 @@
+  1 package main
+  2 
+  3 import (
+  4 ├───"fmt"
+  5 ╰───"strings"
+  6 )
+  7 
+  8 type Server struct {
+  9 ├───Name  string
+ 10 ╰───Ports []int
+ 11 }
+ 12 
+ 13 func (s *Server) Describe(prefix string) string {
+ 14 ╰───return fmt.Sprintf(
+ 15     ├───"%s %s %v",
+ 16     ├───prefix,
+ 17     ├───s.Name,
+ 18     ╰───s.Ports,
+ 19     )
+ 20 }
+ 21 
+ 22 func main() {
+ 23 ├───servers := []Server{
+ 24 │   ├───{
+ 25 │   │   ├───Name:  "api",
+ 26 │   │   ╰───Ports: []int{80, 443},
+ 27 │   │   },
+ 28 │   ╰───{Name: "db", Ports: []int{5432}},
+ 29 │   }
+ 30 ├───routes := map[string]func() string{
+ 31 │   ╰───"/": func() string {
+ 32 │       ╰───return "home"
+ 33 │       },
+ 34 │   }
+ 35 ├───for i := 0; i < len(servers); i++ {
+ 36 │   ╰───if v, ok := routes["/"]; ok {
+ 37 │       ╰───fmt.Println(v())
+ 38 │       } else {
+ 39 │       ╰───fmt.Println("none")
+ 40 │       }
+ 41 │   }
+ 42 ╰───switch name := strings.ToUpper("x"); name {
+ 43     case "X":
+ 44     ├───fmt.Println("x")
+ 45     ├───fmt.Println("again")
+ 46     default:
+ 47     ╰───fmt.Println("other")
+ 48     }
+ 49 }
+ 50 

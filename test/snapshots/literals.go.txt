@@ -1,0 +1,31 @@
+  1 package main
+  2 
+  3 func build(items []string) *Config {
+  4     handlers := []func(){
+  5     ╰───func() {
+  6             run()
+  7         },
+  8     }
+  9     cfg := &Config{
+ 10     ├───Addr: ":8080",
+ 11     ╰───TLS: TLS{
+ 12         ╰───Cert: "a.pem",
+ 13         },
+ 14     }
+ 15     register(Route{
+ 16     ╰───Path: "/",
+ 17     }, handlers)
+ 18     for _, s := range items {
+ 19         go func(name string) {
+ 20             use(name)
+ 21         }(s)
+ 22     }
+ 23     if len(items) > 0 &&
+ 24         cfg != nil {
+ 25         return cfg
+ 26     }
+ 27     return &Config{
+ 28     ╰───Addr: ":9090",
+ 29     }
+ 30 }
+ 31 

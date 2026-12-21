@@ -1,0 +1,10 @@
+  1 <?php
+  2 class Zero {
+  3 ├───public function t() {
+  4 │
+  5 │   }
+  6 │
+  7 ╰───public function x() : void {
+  8         
+  9     }
+ 10 }

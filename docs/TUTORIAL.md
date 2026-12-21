@@ -16,7 +16,7 @@ nested inside what — the same `│ ├ ╰ ─` guides the Dart extension show
 
 Then run **Developer: Reload Window** (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>).
 
-## 2. Open a PHP file
+## 2. Open a PHP or Go file
 
 Lines appear on their own in any file whose language mode is **PHP** (or **Blade**). The
 language mode is shown at the right of the status bar — click it to change it if a file
@@ -97,6 +97,48 @@ class Zero {
 }
 ```
 
+### `if` without braces
+
+PHP lets an `if`, `elseif`, `else`, `for`, `foreach` or `while` take a single statement
+without `{ }`. With `codeTree.includeBraces` on, that statement hangs off its keyword too:
+
+```text
+├───if ($x > 1)
+│   ╰───return 'big';
+├───elseif ($x === 1)
+│   ╰───return 'one';
+├───else
+│   ╰───return 'small';
+│
+╰───foreach ($items as $item)
+    ╰───if ($item)
+        ╰───echo $item;
+```
+
+One-line forms (`if ($x) foo();`) and the template syntax (`if ($x):` … `endif;`) get no extra line.
+
+### Go
+
+Go files work the same way. Composite literals always get lines; turn on
+`codeTree.includeBraces` for func bodies, `if` / `for` / `switch` blocks and `struct` types.
+
+```text
+func main() {
+├───servers := []Server{
+│   ├───{
+│   │   ├───Name:  "api",
+│   │   ╰───Ports: []int{80, 443},
+│   │   },
+│   ╰───{Name: "db", Ports: []int{5432}},
+│   }
+╰───switch name {
+    case "X":
+    ├───fmt.Println("x")
+    ╰───fmt.Println("again")
+    }
+}
+```
+
 ## 4. Settings
 
 Open settings (<kbd>Cmd</kbd>+<kbd>,</kbd>) and search for **Code Tree**, or add these to
@@ -107,7 +149,7 @@ your `settings.json`:
   "codeTree.enabled": true,          // show the lines
   "codeTree.includeBraces": true,    // also draw lines for class / method / if bodies
   "codeTree.color": "",              // e.g. "#7aa2f7"; empty = theme colour (#A3A3A3)
-  "codeTree.languages": ["php", "blade"]
+  "codeTree.languages": ["php", "blade", "go"]
 }
 ```
 

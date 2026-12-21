@@ -1,8 +1,8 @@
 {
   "name": "code-tree",
   "displayName": "Code Tree",
-  "description": "Flutter-style tree lines for nested code. PHP and Blade supported first.",
-  "version": "0.2.1",
+  "description": "Flutter-style tree lines for nested code in PHP, Blade and Go.",
+  "version": "0.3.0",
   "publisher": "iamhimansu",
   "author": {
     "name": "iamhimansu",
@@ -20,6 +20,8 @@
   "keywords": [
     "php",
     "blade",
+    "go",
+    "golang",
     "tree",
     "guides",
     "flutter",
@@ -37,7 +39,8 @@
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:php",
-    "onLanguage:blade"
+    "onLanguage:blade",
+    "onLanguage:go"
   ],
   "contributes": {
     "commands": [
@@ -52,7 +55,7 @@
         "codeTree.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Show tree lines in PHP files."
+          "description": "Show tree lines."
         },
         "codeTree.color": {
           "type": "string",
@@ -62,7 +65,7 @@
         "codeTree.includeBraces": {
           "type": "boolean",
           "default": false,
-          "description": "Also draw tree lines for { } blocks (match arms, closures, class bodies)."
+          "description": "Also draw tree lines for code blocks: class/function bodies, if/else/loops (including brace-less ones like \"if ($x)\\n    foo();\"), switch cases, Go struct/interface types."
         },
         "codeTree.languages": {
           "type": "array",
@@ -71,9 +74,10 @@
           },
           "default": [
             "php",
-            "blade"
+            "blade",
+            "go"
           ],
-          "description": "Language IDs to draw tree lines in."
+          "description": "Language IDs to draw tree lines in. Supported: php, blade, go."
         }
       }
     },
@@ -89,5 +93,8 @@
         }
       }
     ]
+  },
+  "scripts": {
+    "test": "node test/check.js"
   }
 }

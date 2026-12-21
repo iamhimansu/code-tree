@@ -1,0 +1,18 @@
+  1 <?php
+  2 #[Route('/x', methods: [
+  3 ╰───'GET',
+  4 ])]
+  5 $result = match ($status) {
+  6     'a' => foo(
+  7     ├───1,
+  8     ╰───2,
+  9     ),
+ 10     default => null,
+ 11 };
+ 12 $q = DB::table('users')
+ 13     ->where('active', 1)
+ 14     ->get([
+ 15     ├───'id',
+ 16     ╰───'name',
+ 17     ]);
+ 18 

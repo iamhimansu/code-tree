@@ -1,0 +1,29 @@
+  1 <!DOCTYPE html>
+  2 <html>
+  3 <body>
+  4 ├───<ul class="<?= $cls ?>">
+  5 │   ├───<?php foreach ($items as $item): ?>
+  6 │   ├───────<li>
+  7 │   │       ├───<a href="<?= $item['url'] ?>">
+  8 │   │       │   ╰───<?= $item['label'] ?>
+  9 │   │       │   </a>
+ 10 │   │       ╰───<br>
+ 11 │   │       </li>
+ 12 │   ╰───<?php endforeach; ?>
+ 13 │   </ul>
+ 14 ├───<p>
+ 15 │   ╰───Hello
+ 16 │       world
+ 17 │   </p>
+ 18 ├───<script>
+ 19 │       if (a < b) { x = [1,
+ 20 │           2]; }
+ 21 │   </script>
+ 22 ╰───<div>
+ 23     ├───<?php if ($x) { ?>
+ 24     ├───────<span>yes</span>
+ 25     ╰───<?php } ?>
+ 26     </div>
+ 27 </body>
+ 28 </html>
+ 29 

@@ -1,6 +1,11 @@
 'use strict';
 const vscode = require('vscode');
-const php = require('./parsers/php');
+const PARSERS = {
+  php: require('./parsers/php'),
+  blade: require('./parsers/php'),
+  go: require('./parsers/go'),
+};
+const DEFAULT_LANGUAGES = ['php', 'blade', 'go'];
 const { buildGuides, buildLineDecorations } = require('./guides');
 
 const MAX_CHARS = 1_000_000;
@@ -11,7 +16,7 @@ const timers = new Map();
 function cfg() { return vscode.workspace.getConfiguration('codeTree'); }
 
 function isTarget(doc) {
-  return cfg().get('languages', ['php', 'blade']).includes(doc.languageId);
+  return !!PARSERS[doc.languageId] && cfg().get('languages', DEFAULT_LANGUAGES).includes(doc.languageId);
 }
 
 function update(editor) {
@@ -26,7 +31,7 @@ function update(editor) {
 
   const tabSize = typeof editor.options.tabSize === 'number' ? editor.options.tabSize : 4;
   const lines = text.split(/\r?\n/);
-  const nodes = php.parse(text, { includeBraces: c.get('includeBraces', false) });
+  const nodes = PARSERS[doc.languageId].parse(text, { includeBraces: c.get('includeBraces', false) });
   const guides = buildGuides(lines, nodes);
   const userColor = c.get('color', '');
   const color = userColor || new vscode.ThemeColor('codeTree.guides');

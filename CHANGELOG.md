@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- **Go support:** composite literals, multi-line calls and parameter lists, `import`/`const`/`var` groups; with `codeTree.includeBraces`, func bodies, `if`/`for`/`switch`/`select` blocks (each `case:` with its own statements) and `struct`/`interface` types.
+- **Brace-less PHP bodies:** `if`, `elseif`, `else`, `for`, `foreach` and `while` followed by a single statement on the next line now get a guide (with `codeTree.includeBraces`).
+- Blocks with a multi-line Go `if` header hang off the line the statement starts on.
+- Snapshot tests for every fixture (`npm test`).
+
 ## 0.2.1
 - `{ }` blocks (class bodies, methods, if/else) now get a guide for every member and statement, including ones after a closing `}`.
 

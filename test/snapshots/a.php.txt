@@ -1,0 +1,25 @@
+  1 <?php
+  2 // comment with ] and ( and #[ ok
+  3 $config = [
+  4 ├───'name' => 'app',
+  5 ├───'db' => [
+  6 │   ├───'host' => "local[host]",
+  7 │   ╰───'opts' => array(
+  8 │       ├───'timeout' => 5,
+  9 │       ╰───'retry' => 3,
+ 10 │       ),
+ 11 │   ],
+ 12 │
+ 13 ├───'routes' => array_map(fn($r) => [
+ 14 │   ╰───'path' => $r,
+ 15 │   ], $list),
+ 16 ╰───'sql' => <<<SQL
+ 17         SELECT * FROM t WHERE (a = '[')
+ 18         SQL,
+ 19 ];
+ 20 
+ 21 return view('home', [
+ 22 ├───'user' => $user,
+ 23 ╰───'items' => $items,
+ 24 ]);
+ 25 

@@ -1,0 +1,20 @@
+  1 <?php
+  2 class Zero {
+  3     private $a = 1;
+  4 
+  5     public function t() {
+  6         if ($x) {
+  7             foo();
+  8         } else {
+  9             bar();
+ 10         }
+ 11         return [
+ 12         ╰───'a' => 1,
+ 13         ];
+ 14     }
+ 15 
+ 16     public function x() : void {
+ 17         
+ 18     }
+ 19 }
+ 20 

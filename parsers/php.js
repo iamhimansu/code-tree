@@ -4,25 +4,22 @@
 // and the lines where each of their direct children starts.
 // No dependencies, so it can run inside VS Code or plain Node for tests.
 
+const { lineIndex, finalize, skipTrivia } = require('./common');
+
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
   'meta', 'source', 'track', 'wbr', 'param', 'keygen', 'command']);
 const RAW = new Set(['script', 'style', 'textarea']);
 const CLOSER_OF = { ')': '(', ']': '[', '}': '{' };
+// Control keywords whose body may be a single statement without { }.
+const CONTROL = new Set(['if', 'elseif', 'for', 'foreach', 'while']);
+const TRIVIA = { hashComments: true, stopAtPhpClose: true };
 
 function parse(text, opts) {
   const includeBraces = !!(opts && opts.includeBraces);
   const n = text.length;
 
-  const lineStarts = [0];
-  for (let k = 0; k < n; k++) if (text.charCodeAt(k) === 10) lineStarts.push(k + 1);
-  const lineOf = (off) => {
-    let lo = 0, hi = lineStarts.length - 1;
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (lineStarts[mid] <= off) lo = mid; else hi = mid - 1;
-    }
-    return lo;
-  };
+  const index = lineIndex(text);
+  const { lineOf } = index;
 
   const stack = [];
   const out = [];
@@ -44,6 +41,24 @@ function parse(text, opts) {
     if (top && top.kind !== 'el' && top.expect) { top.items.push(off); top.expect = false; }
   };
   const skipPhpBlock = (j) => { const e = text.indexOf('?>', j); return e < 0 ? n : e + 2; };
+
+  // Brace-less bodies ("if ($x)\n    foo();") become a virtual node whose only
+  // child is the next statement. It ends at that statement's ';', or at the
+  // '}' of the statement's own block.
+  let ctlParenAt = -1;
+  let ctlLine = 0; // offset of the '(' right after if/elseif/for/foreach/while
+  const top = () => stack[stack.length - 1];
+  const maybeBody = (openLine, j) => {
+    if (!includeBraces) return;
+    const c = text[j];
+    if (j >= n || c === '{' || c === ':' || c === ';' || (c === '?' && text[j + 1] === '>')) return;
+    stack.push({ kind: 'stmt', openLine, items: [], expect: true, guided: true });
+  };
+  const closeStatements = (off, onlyFinished) => {
+    while (top() && top().kind === 'stmt' && (!onlyFinished || top().items.length > 0)) {
+      close(stack.pop(), off);
+    }
+  };
 
   const openTagRe = /<([A-Za-z][\w:.\-]*)/y;
   const closeTagRe = /<\/([A-Za-z][\w:.\-]*)[^>]*>?/y;
@@ -171,6 +186,7 @@ function parse(text, opts) {
       stack.push({
         kind: ch, openLine: lineOf(i), items: [], expect: true,
         guided: ch !== '{' || includeBraces,
+        ctl: i === ctlParenAt ? ctlLine : undefined,
       });
       i++;
       continue;
@@ -179,15 +195,20 @@ function parse(text, opts) {
       const opener = CLOSER_OF[ch];
       let k = stack.length - 1;
       while (k >= 0 && stack[k].kind !== opener) k--;
+      let ctl;
       if (k >= 0) {
         const kept = [];
         for (let t = stack.length - 1; t > k; t--) {
           if (stack[t].kind === 'el') kept.unshift(stack[t]); else close(stack[t], i);
         }
+        ctl = stack[k].ctl;
         close(stack[k], i);
         stack.length = k;
         stack.push(...kept);
       }
+      // "if (...) {" ends a brace-less body whose statement was that block.
+      if (ch === '}') closeStatements(i, true);
+      if (ch === ')' && ctl !== undefined) maybeBody(ctl, skipTrivia(text, i + 1, TRIVIA));
       // A finished block ("function x() { ... }") ends a statement/member, so
       // whatever comes next in the enclosing { } block is a new child.
       if (ch === '}' && includeBraces) {
@@ -197,10 +218,26 @@ function parse(text, opts) {
       i++;
       continue;
     }
+    if (ch === ';') closeStatements(i, false);
     if (ch === ',' || (ch === ';' && includeBraces)) {
-      const top = stack[stack.length - 1];
-      if (top && top.kind !== 'el' && (ch === ',' || top.kind === '{')) top.expect = true;
+      const t = top();
+      if (t && t.kind !== 'el' && (ch === ',' || t.kind === '{')) t.expect = true;
       i++;
+      continue;
+    }
+    if (/[A-Za-z_]/.test(ch) && !/[\w$\\]/.test(text[i - 1] || '') && !/(->|::)$/.test(text.slice(Math.max(0, i - 3), i).replace(/\?/, ''))) {
+      phpToken(i);
+      let j = i + 1;
+      while (j < n && /\w/.test(text[j])) j++;
+      const word = text.slice(i, j).toLowerCase();
+      if (CONTROL.has(word)) {
+        const k = skipTrivia(text, j, TRIVIA);
+        if (text[k] === '(') { ctlParenAt = k; ctlLine = lineOf(i); }
+      } else if (word === 'else') {
+        const k = skipTrivia(text, j, TRIVIA);
+        if (!/^if\b/i.test(text.slice(k, k + 3))) maybeBody(lineOf(i), k);
+      }
+      i = j;
       continue;
     }
     phpToken(i);
@@ -209,21 +246,7 @@ function parse(text, opts) {
 
   for (let t = stack.length - 1; t >= 0; t--) close(stack[t], n);
 
-  // Child lines: unique lines (after the opening line) where a child starts.
-  return out.map((c) => {
-    const seen = new Set();
-    const childLines = [];
-    for (const off of c.items) {
-      const l = lineOf(off);
-      if (l <= c.openLine || seen.has(l)) continue;
-      // Like Flutter, a child only counts when it is the first thing on its line.
-      if (text.slice(lineStarts[l], off).trim() !== '') continue;
-      seen.add(l);
-      childLines.push(l);
-    }
-    childLines.sort((a, b) => a - b);
-    return { openLine: c.openLine, closeLine: c.closeLine, childLines };
-  }).filter((c) => c.childLines.length > 0);
+  return finalize(text, index, out);
 }
 
 module.exports = { parse };
