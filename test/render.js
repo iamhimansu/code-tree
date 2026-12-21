@@ -14,7 +14,7 @@ function render(file, includeBraces) {
   const lines = text.split(/\r?\n/);
   const parser = parsers[file.split('.').pop()] || parsers.php;
   const nodes = parser.parse(text, { includeBraces });
-  const decos = new Map(buildLineDecorations(lines, buildGuides(lines, nodes), TAB).map((d) => [d.line, d]));
+  const decos = new Map(buildLineDecorations(lines, buildGuides(lines, nodes, TAB), TAB).map((d) => [d.line, d]));
   return lines.map((l, n) => {
   const cells = expand(l).split('');
   const d = decos.get(n);

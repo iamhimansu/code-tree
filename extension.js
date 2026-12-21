@@ -9,6 +9,7 @@ const DEFAULT_LANGUAGES = ['php', 'blade', 'go'];
 const { buildGuides, buildLineDecorations } = require('./guides');
 
 const MAX_CHARS = 1_000_000;
+const INSTANT_CHARS = 50_000;
 
 let decoType;
 const timers = new Map();
@@ -32,7 +33,7 @@ function update(editor) {
   const tabSize = typeof editor.options.tabSize === 'number' ? editor.options.tabSize : 4;
   const lines = text.split(/\r?\n/);
   const nodes = PARSERS[doc.languageId].parse(text, { includeBraces: c.get('includeBraces', false) });
-  const guides = buildGuides(lines, nodes);
+  const guides = buildGuides(lines, nodes, tabSize);
   const userColor = c.get('color', '');
   const color = userColor || new vscode.ThemeColor('codeTree.guides');
 
@@ -66,7 +67,7 @@ function refreshAll() { vscode.window.visibleTextEditors.forEach((e) => update(e
 
 function activate(context) {
   decoType = vscode.window.createTextEditorDecorationType({
-    rangeBehavior: vscode.DecorationRangeBehavior.OpenOpen,
+    rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
   });
   context.subscriptions.push(
     decoType,
@@ -74,7 +75,10 @@ function activate(context) {
     vscode.window.onDidChangeTextEditorOptions((e) => update(e.textEditor)),
     vscode.workspace.onDidChangeTextDocument((e) => {
       for (const ed of vscode.window.visibleTextEditors) {
-        if (ed.document === e.document) { schedule(ed, 100); break; }
+        if (ed.document !== e.document) continue;
+        // Redraw at once for normal files, so guides follow new lines as you type.
+        if (e.document.getText().length < INSTANT_CHARS) update(ed);
+        else schedule(ed, 100);
       }
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {

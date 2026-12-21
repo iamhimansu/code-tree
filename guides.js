@@ -14,24 +14,38 @@ function firstNonWhitespace(text) {
   return m ? m.index : text.length;
 }
 
+// Visual column of character index `idx`, with tabs expanded to tab stops.
+function visualCol(text, idx, tabSize) {
+  let col = 0;
+  for (let i = 0; i < idx && i < text.length; i++) {
+    col = text[i] === '\t' ? col + tabSize - (col % tabSize) : col + 1;
+  }
+  return col;
+}
+
 // nodes: [{ openLine, childLines: [line, ...] }]
-// Returns guides: [{ start: {line, ch}, end: {line, ch} }] (character indexes).
-function buildGuides(lines, nodes) {
+// Returns guides: [{ start: {line, col}, end: {line, col} }] in visual columns,
+// so a guide crossing a blank or tab-indented line still lands where it is seen.
+function buildGuides(lines, nodes, tabSize = 4) {
+  const indentCol = (line) => {
+    const text = lines[line] || '';
+    return visualCol(text, firstNonWhitespace(text), tabSize);
+  };
   const guides = [];
   for (const node of nodes) {
     const parentLine = node.openLine;
-    const start = { line: parentLine, ch: firstNonWhitespace(lines[parentLine] || '') };
+    const start = { line: parentLine, col: indentCol(parentLine) };
     for (const childLine of node.childLines) {
       if (childLine <= parentLine) continue;
-      guides.push({ start, end: { line: childLine, ch: firstNonWhitespace(lines[childLine] || '') } });
+      guides.push({ start, end: { line: childLine, col: indentCol(childLine) } });
     }
   }
   return guides;
 }
 
 // Returns [{ line, anchor, text }]: draw `text` as zero-width content placed
-// before character `anchor` of `line`.
-function buildLineDecorations(lines, guides, tabSize) {
+// before character `anchor` of `line`; it starts at that character's visual column.
+function buildLineDecorations(lines, guides, tabSize = 4) {
   const byLine = new Map();
   for (const g of guides) {
     for (let l = g.start.line; l <= g.end.line; l++) {
@@ -43,40 +57,38 @@ function buildLineDecorations(lines, guides, tabSize) {
   const result = [];
   for (const [line, lineGuides] of byLine) {
     const text = lines[line] || '';
-    const firstGuideChar = Math.min(...lineGuides.map((g) => Math.min(g.start.ch, g.end.ch)));
-    const lastGuideChar = Math.max(...lineGuides.map((g) => Math.max(g.start.ch, g.end.ch)));
-    const lastLineChar = text.length;
-    const anchor = Math.max(lastLineChar < firstGuideChar ? 0 : firstGuideChar, 0);
+    const firstGuideCol = Math.min(...lineGuides.map((g) => Math.min(g.start.col, g.end.col)));
+    const lastGuideCol = Math.max(...lineGuides.map((g) => Math.max(g.start.col, g.end.col)));
 
-    const chars = new Array(lastGuideChar).fill(NBSP);
+    const cols = new Array(lastGuideCol + 1).fill(NBSP);
     for (const g of lineGuides) {
       if (line !== g.end.line) {
-        if (chars[g.start.ch] === NBSP) chars[g.start.ch] = VERTICAL;
-        else if (chars[g.start.ch] === BOTTOM_CORNER) chars[g.start.ch] = MIDDLE_CORNER;
+        if (cols[g.start.col] === NBSP) cols[g.start.col] = VERTICAL;
+        else if (cols[g.start.col] === BOTTOM_CORNER) cols[g.start.col] = MIDDLE_CORNER;
       } else {
-        for (let c = g.start.ch; c <= g.end.ch; c++) {
-          chars[c] = c === g.start.ch ? BOTTOM_CORNER : HORIZONTAL;
+        for (let c = g.start.col; c <= g.end.col; c++) {
+          cols[c] = c === g.start.col ? BOTTOM_CORNER : HORIZONTAL;
         }
       }
     }
 
     // Never draw over the user's text.
-    chars.fill(NBSP, firstNonWhitespace(text), text.length);
-    chars.splice(0, anchor);
+    const textStart = visualCol(text, firstNonWhitespace(text), tabSize);
+    const textEnd = visualCol(text, text.length, tabSize);
+    for (let c = textStart; c < Math.min(textEnd, cols.length); c++) cols[c] = NBSP;
 
-    // Expand tabs so the guides follow the rendered tab width.
-    const out = [];
-    for (let i = 0; i < chars.length; i++) {
-      out.push(chars[i]);
-      if (text[anchor + i] === '\t') {
-        const pad = chars[i] === HORIZONTAL || chars[i] === BOTTOM_CORNER || chars[i] === MIDDLE_CORNER
-          ? HORIZONTAL : NBSP;
-        for (let c = 0; c < tabSize - 1; c++) out.push(pad);
-      }
-    }
-    result.push({ line, anchor, text: out.join('') });
+    // Anchor at the last leading-whitespace character that starts at or before
+    // the first guide. A blank or short line anchors at its end, and the guide
+    // text pads out from there to the right column.
+    const indentEnd = firstNonWhitespace(text);
+    let anchor = 0;
+    while (anchor < indentEnd && visualCol(text, anchor + 1, tabSize) <= firstGuideCol) anchor++;
+    const anchorCol = visualCol(text, anchor, tabSize);
+
+    const out = cols.slice(anchorCol).join('').replace(/\u00a0+$/, '');
+    if (out) result.push({ line, anchor, text: out });
   }
   return result;
 }
 
-module.exports = { buildGuides, buildLineDecorations };
+module.exports = { buildGuides, buildLineDecorations, visualCol };

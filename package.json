@@ -2,7 +2,7 @@
   "name": "code-tree",
   "displayName": "Code Tree",
   "description": "Flutter-style tree lines for nested code in PHP, Blade and Go.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "iamhimansu",
   "author": {
     "name": "iamhimansu",

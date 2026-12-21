@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+- Guides line up on blank lines and on lines you've just started typing in tab-indented files such as Go. Columns are measured as the editor shows them, not by character count.
+- Guides redraw on every edit (files under 50k characters), so they follow new lines as you type instead of lagging behind.
+
 ## 0.3.0
 - **Go support:** composite literals, multi-line calls and parameter lists, `import`/`const`/`var` groups; with `codeTree.includeBraces`, func bodies, `if`/`for`/`switch`/`select` blocks (each `case:` with its own statements) and `struct`/`interface` types.
 - **Brace-less PHP bodies:** `if`, `elseif`, `else`, `for`, `foreach` and `while` followed by a single statement on the next line now get a guide (with `codeTree.includeBraces`).
